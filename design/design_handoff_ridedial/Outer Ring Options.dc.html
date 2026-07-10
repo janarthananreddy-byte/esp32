@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f0eee9;font-family:Archivo,system-ui,sans-serif}
+a{color:#1a1a1a}a:hover{color:#000}
+.dv-turn{padding:40px 44px 32px;scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}
+.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}
+.dv-tname{font:600 13px/1.2 Archivo,sans-serif;color:#1a1a1a}
+.dv-opts{display:flex;flex-wrap:wrap;gap:34px;align-items:flex-start}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px}
+.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}
+.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Archivo,sans-serif;color:rgba(0,0,0,.55)}
+.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}
+.dv-next{margin:22px 0 0;font:12px/1.5 Archivo,sans-serif;color:rgba(0,0,0,.5)}
+</style>
+</helmet>
+
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Outer ring — 4 treatments on the 1.47″ round display (all live)</span></div>
+<div class="dv-opts">
+
+<!-- 1a smooth arc (current) -->
+<div class="dv-opt" id="1a">
+  <div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Smooth arc — current design, 280° sweep, rounded caps</div>
+  <div style="width:412px;height:412px;border-radius:50%;background:#000;overflow:hidden;position:relative;color:#f4f2ec;box-shadow:0 0 0 10px #17181b,0 0 0 13px #2c2e33,0 14px 34px rgba(0,0,0,.35)">
+    <svg width="412" height="412" viewBox="0 0 412 412" style="position:absolute;inset:0">
+      <circle cx="206" cy="206" r="192" fill="none" stroke="#1d1e22" stroke-width="13" pathLength="100" stroke-linecap="round" stroke-dasharray="78 100" transform="rotate(130 206 206)"></circle>
+      <circle cx="206" cy="206" r="192" fill="none" stroke="{{ speedColor }}" stroke-width="13" pathLength="100" stroke-linecap="round" stroke-dasharray="{{ ringDash }}" transform="rotate(130 206 206)" style="transition:stroke .8s"></circle>
+    </svg>
+    <div style="position:absolute;top:74px;left:0;right:0;text-align:center;font:700 40px/1 'Barlow Condensed',sans-serif">{{ clock }}</div>
+    <div style="position:absolute;top:122px;left:0;right:0;text-align:center">
+      <div style="font:700 112px/1 'Barlow Condensed',sans-serif;color:{{ speedColor }};transition:color .8s">{{ spd }}</div>
+      <div style="font:600 12px Archivo,sans-serif;letter-spacing:.26em;color:#9a9d9a;margin-top:3px">SPEED {{ speedUnit }} · <span style="color:{{ speedColor }};transition:color .8s">{{ speedZone }}</span></div>
+    </div>
+    <div style="position:absolute;bottom:72px;left:0;right:0;text-align:center;font:700 30px/1 'Barlow Condensed',sans-serif;color:#4cc38a">{{ segTime }}</div>
+  </div>
+</div>
+
+<!-- 1b segmented ticks -->
+<div class="dv-opt" id="1b">
+  <div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Segmented ticks — watch-bezel style, 100 ticks filling from 12 o'clock</div>
+  <div style="width:412px;height:412px;border-radius:50%;background:#000;overflow:hidden;position:relative;color:#f4f2ec;box-shadow:0 0 0 10px #17181b,0 0 0 13px #2c2e33,0 14px 34px rgba(0,0,0,.35)">
+    <svg width="412" height="412" viewBox="0 0 412 412" style="position:absolute;inset:0">
+      <mask id="fillMask1b"><circle cx="206" cy="206" r="192" fill="none" stroke="#fff" stroke-width="26" pathLength="100" stroke-dasharray="{{ fillDash }}" transform="rotate(-90 206 206)"></circle></mask>
+      <circle cx="206" cy="206" r="192" fill="none" stroke="#26272c" stroke-width="16" pathLength="100" stroke-dasharray=".42 .58" transform="rotate(-90 206 206)"></circle>
+      <g mask="url(#fillMask1b)"><circle cx="206" cy="206" r="192" fill="none" stroke="{{ speedColor }}" stroke-width="16" pathLength="100" stroke-dasharray=".42 .58" transform="rotate(-90 206 206)" style="transition:stroke .8s"></circle></g>
+    </svg>
+    <div style="position:absolute;top:74px;left:0;right:0;text-align:center;font:700 40px/1 'Barlow Condensed',sans-serif">{{ clock }}</div>
+    <div style="position:absolute;top:122px;left:0;right:0;text-align:center">
+      <div style="font:700 112px/1 'Barlow Condensed',sans-serif;color:{{ speedColor }};transition:color .8s">{{ spd }}</div>
+      <div style="font:600 12px Archivo,sans-serif;letter-spacing:.26em;color:#9a9d9a;margin-top:3px">SPEED {{ speedUnit }} · <span style="color:{{ speedColor }};transition:color .8s">{{ speedZone }}</span></div>
+    </div>
+    <div style="position:absolute;bottom:72px;left:0;right:0;text-align:center;font:700 30px/1 'Barlow Condensed',sans-serif;color:#4cc38a">{{ segTime }}</div>
+  </div>
+</div>
+
+<!-- 1c dual ring -->
+<div class="dv-opt" id="1c">
+  <div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Dual ring — speed outside, segment progress inside (replaces bottom bar)</div>
+  <div style="width:412px;height:412px;border-radius:50%;background:#000;overflow:hidden;position:relative;color:#f4f2ec;box-shadow:0 0 0 10px #17181b,0 0 0 13px #2c2e33,0 14px 34px rgba(0,0,0,.35)">
+    <svg width="412" height="412" viewBox="0 0 412 412" style="position:absolute;inset:0">
+      <circle cx="206" cy="206" r="194" fill="none" stroke="#1d1e22" stroke-width="11" pathLength="100" stroke-linecap="round" stroke-dasharray="78 100" transform="rotate(130 206 206)"></circle>
+      <circle cx="206" cy="206" r="194" fill="none" stroke="{{ speedColor }}" stroke-width="11" pathLength="100" stroke-linecap="round" stroke-dasharray="{{ ringDash }}" transform="rotate(130 206 206)" style="transition:stroke .8s"></circle>
+      <circle cx="206" cy="206" r="178" fill="none" stroke="#1d1e22" stroke-width="5" pathLength="100" stroke-dasharray="78 100" stroke-linecap="round" transform="rotate(130 206 206)"></circle>
+      <circle cx="206" cy="206" r="178" fill="none" stroke="#4cc38a" stroke-width="5" pathLength="100" stroke-dasharray="{{ progDash }}" stroke-linecap="round" transform="rotate(130 206 206)"></circle>
+    </svg>
+    <div style="position:absolute;top:74px;left:0;right:0;text-align:center;font:700 40px/1 'Barlow Condensed',sans-serif">{{ clock }}</div>
+    <div style="position:absolute;top:122px;left:0;right:0;text-align:center">
+      <div style="font:700 112px/1 'Barlow Condensed',sans-serif;color:{{ speedColor }};transition:color .8s">{{ spd }}</div>
+      <div style="font:600 12px Archivo,sans-serif;letter-spacing:.26em;color:#9a9d9a;margin-top:3px">SPEED {{ speedUnit }} · <span style="color:{{ speedColor }};transition:color .8s">{{ speedZone }}</span></div>
+    </div>
+    <div style="position:absolute;bottom:72px;left:0;right:0;text-align:center">
+      <div style="font:700 30px/1 'Barlow Condensed',sans-serif;color:#4cc38a">{{ segTime }}</div>
+      <div style="font:600 10px Archivo,sans-serif;letter-spacing:.2em;color:#9a9d9a;margin-top:4px">SEGMENT · {{ pctLabel }}%</div>
+    </div>
+  </div>
+</div>
+
+<!-- 1d zone bezel + needle -->
+<div class="dv-opt" id="1d">
+  <div class="dv-olabel"><a class="dv-oid" href="#1d">1d</a>Zone bezel + marker — fixed yellow/green/red scale, dot shows current speed</div>
+  <div style="width:412px;height:412px;border-radius:50%;background:#000;overflow:hidden;position:relative;color:#f4f2ec;box-shadow:0 0 0 10px #17181b,0 0 0 13px #2c2e33,0 14px 34px rgba(0,0,0,.35)">
+    <svg width="412" height="412" viewBox="0 0 412 412" style="position:absolute;inset:0">
+      <circle cx="206" cy="206" r="192" fill="none" stroke="#ffc53d" stroke-width="9" pathLength="100" stroke-dasharray="31.2 100" stroke-linecap="round" transform="rotate(130 206 206)" opacity=".85"></circle>
+      <circle cx="206" cy="206" r="192" fill="none" stroke="#4cc38a" stroke-width="9" pathLength="100" stroke-dasharray="12.2 100" stroke-dashoffset="-31.7" transform="rotate(130 206 206)" opacity=".85"></circle>
+      <circle cx="206" cy="206" r="192" fill="none" stroke="#ff5c3a" stroke-width="9" pathLength="100" stroke-dasharray="33.6 100" stroke-dashoffset="-44.4" stroke-linecap="round" transform="rotate(130 206 206)" opacity=".85"></circle>
+      <g transform="rotate({{ needleDeg }} 206 206)" style="transition:transform .9s">
+        <circle cx="398" cy="206" r="11" fill="#000" stroke="{{ speedColor }}" stroke-width="4" style="transition:stroke .8s"></circle>
+      </g>
+    </svg>
+    <div style="position:absolute;top:74px;left:0;right:0;text-align:center;font:700 40px/1 'Barlow Condensed',sans-serif">{{ clock }}</div>
+    <div style="position:absolute;top:122px;left:0;right:0;text-align:center">
+      <div style="font:700 112px/1 'Barlow Condensed',sans-serif;color:{{ speedColor }};transition:color .8s">{{ spd }}</div>
+      <div style="font:600 12px Archivo,sans-serif;letter-spacing:.26em;color:#9a9d9a;margin-top:3px">SPEED {{ speedUnit }} · <span style="color:{{ speedColor }};transition:color .8s">{{ speedZone }}</span></div>
+    </div>
+    <div style="position:absolute;bottom:72px;left:0;right:0;text-align:center;font:700 30px/1 'Barlow Condensed',sans-serif;color:#4cc38a">{{ segTime }}</div>
+  </div>
+</div>
+
+</div>
+<p class="dv-next">Try next: "use <a class="dv-oid" href="#1c">1c</a> in the main design" · "make <a class="dv-oid" href="#1b">1b</a>'s ticks chunkier" · "combine <a class="dv-oid" href="#1d">1d</a>'s bezel with <a class="dv-oid" href="#1c">1c</a>'s progress ring"</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { t: 0 };
+  componentDidMount() {
+    this._iv = setInterval(() => this.setState(s => ({ t: s.t + 1 })), 1000);
+  }
+  componentWillUnmount() { clearInterval(this._iv); }
+  renderVals() {
+    const t = this.state.t;
+    const speedKmh = 21.5 + 6.5 * Math.sin(t * 0.18) + 2 * Math.sin(t * 0.41);
+    const loop = t % 260;
+    const remKm = Math.max(0.02, 2.42 - loop * 0.0092);
+    const pctNum = Math.min(99, ((5.3 - remKm) / 5.3) * 100);
+    const el = 562 + t;
+    const pad = n => String(n).padStart(2, '0');
+    const now = new Date();
+    const frac = Math.min(1, speedKmh / 45);
+    return {
+      clock: pad(now.getHours()) + ':' + pad(now.getMinutes()),
+      spd: speedKmh.toFixed(1),
+      speedUnit: 'KM/H',
+      segTime: pad(Math.floor(el / 60)) + ':' + pad(el % 60),
+      pctLabel: Math.round(pctNum),
+      ringDash: (frac * 78).toFixed(1) + ' 100',
+      fillDash: (frac * 100).toFixed(1) + ' 100',
+      progDash: (pctNum * 0.78).toFixed(1) + ' 100',
+      needleDeg: (130 + frac * 280.8).toFixed(1),
+      speedColor: speedKmh <= 18 ? '#ffc53d' : speedKmh <= 25 ? '#4cc38a' : '#ff5c3a',
+      speedZone: speedKmh <= 18 ? 'EASY' : speedKmh <= 25 ? 'STEADY' : 'FAST'
+    };
+  }
+}
+</script>
+</body>
+</html>

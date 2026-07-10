@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f0eee9;font-family:Archivo,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+a{color:#1a1a1a}a:hover{color:#000}
+</style>
+</helmet>
+
+<div style="padding:40px 0 0;display:flex;flex-direction:column;align-items:center;gap:14px">
+<!-- 412×412 = native resolution of the 1.47" round panel; 1 CSS px = 1 device px -->
+<div style="width:412px;height:412px;border-radius:50%;background:#000;overflow:hidden;position:relative;color:#f4f2ec;font-family:Archivo,sans-serif;box-shadow:0 0 0 10px #17181b,0 0 0 13px #2c2e33,0 14px 34px rgba(0,0,0,.35)">
+  <svg width="412" height="412" viewBox="0 0 412 412" style="position:absolute;inset:0">
+    <mask id="spanMask"><circle cx="206" cy="206" r="192" fill="none" stroke="#fff" stroke-width="26" pathLength="360" stroke-dasharray="200 360" transform="rotate(170 206 206)"></circle></mask>
+    <mask id="fillMask"><circle cx="206" cy="206" r="192" fill="none" stroke="#fff" stroke-width="26" pathLength="360" stroke-dasharray="{{ fillDash }}" transform="rotate(170 206 206)"></circle></mask>
+    <g mask="url(#spanMask)"><circle cx="206" cy="206" r="192" fill="none" stroke="#26272c" stroke-width="16" pathLength="100" stroke-dasharray=".42 .58" transform="rotate(170 206 206)"></circle></g>
+    <g mask="url(#fillMask)"><circle cx="206" cy="206" r="192" fill="none" stroke="{{ speedColor }}" stroke-width="16" pathLength="100" stroke-dasharray=".42 .58" transform="rotate(170 206 206)" style="transition:stroke .8s"></circle></g>
+  </svg>
+  <div style="position:absolute;top:38px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:11px;font:600 15px Archivo,sans-serif;color:#9a9d9a">
+    <svg width="13" height="15" viewBox="0 0 16 16" style="display:block"><path d="M4 4.5 L12 11.5 L8 15 L8 1 L12 4.5 L4 11.5" fill="none" stroke="#5a9bff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path></svg>
+    <sc-if value="{{ isSunny }}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 16 16" style="display:block"><circle cx="8" cy="8" r="3.2" fill="#ffc53d"></circle><g stroke="#ffc53d" stroke-width="1.4" stroke-linecap="round"><line x1="8" y1="0.8" x2="8" y2="2.6"></line><line x1="8" y1="13.4" x2="8" y2="15.2"></line><line x1="0.8" y1="8" x2="2.6" y2="8"></line><line x1="13.4" y1="8" x2="15.2" y2="8"></line><line x1="2.9" y1="2.9" x2="4.2" y2="4.2"></line><line x1="11.8" y1="11.8" x2="13.1" y2="13.1"></line><line x1="2.9" y1="13.1" x2="4.2" y2="11.8"></line><line x1="11.8" y1="4.2" x2="13.1" y2="2.9"></line></g></svg></sc-if>
+    <sc-if value="{{ isCloudy }}" hint-placeholder-val="{{ false }}"><svg width="17" height="14" viewBox="0 0 18 14" style="display:block"><path d="M5 12.5 a4 4 0 1 1 .6-7.95 A5 5 0 0 1 15 6.6 a3 3 0 0 1 -1 5.9 Z" fill="#aeb4bc"></path></svg></sc-if>
+    <sc-if value="{{ isRainy }}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 18 17" style="display:block"><path d="M5 10.5 a4 4 0 1 1 .6-7.95 A5 5 0 0 1 15 4.6 a3 3 0 0 1 -1 5.9 Z" fill="#aeb4bc"></path><g stroke="#5a9bff" stroke-width="1.5" stroke-linecap="round"><line x1="5.5" y1="12.5" x2="4.7" y2="15"></line><line x1="9.5" y1="12.5" x2="8.7" y2="15"></line><line x1="13.5" y1="12.5" x2="12.7" y2="15"></line></g></svg></sc-if>
+    <span>{{ tempStr }}</span>
+  </div>
+  <div style="position:absolute;top:60px;left:0;right:0;text-align:center;font:700 40px/1 'Barlow Condensed',sans-serif;color:#f4f2ec">{{ clock }}</div>
+  <div style="position:absolute;top:106px;left:0;right:0;text-align:center">
+    <div style="font:700 118px/1 'Barlow Condensed',sans-serif;color:{{ speedColor }};transition:color .8s">{{ spd }}</div>
+    <div style="font:600 12px Archivo,sans-serif;letter-spacing:.26em;color:#9a9d9a;margin-top:3px">SPEED {{ speedUnit }} · <span style="color:{{ speedColor }};transition:color .8s">{{ speedZone }}</span></div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px">
+      <div style="width:24px;height:24px;border-radius:50%;background:#1d1e22;display:flex;align-items:center;justify-content:center"><svg width="9" height="10" viewBox="0 0 9 10" style="display:block;margin-left:1px"><path d="M0.5 0.8 L8.2 5 L0.5 9.2 Z" fill="#f4f2ec"></path></svg></div>
+      <span style="font:600 13px Archivo,sans-serif;color:#f4f2ec;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ trackTitle }}</span>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:52px;left:0;right:0;display:flex;justify-content:center;gap:36px;text-align:center">
+    <div>
+      <div style="font:700 38px/1 'Barlow Condensed',sans-serif">{{ distRem }}</div>
+      <div style="font:600 10px Archivo,sans-serif;letter-spacing:.2em;color:#9a9d9a;margin-top:4px">DIST {{ distUnit }}</div>
+    </div>
+    <div style="width:1px;background:#26262a"></div>
+    <div>
+      <div style="font:700 38px/1 'Barlow Condensed',sans-serif;color:{{ accent }}">{{ segTime }}</div>
+      <div style="font:600 10px Archivo,sans-serif;letter-spacing:.2em;color:#9a9d9a;margin-top:4px">SEGMENT</div>
+    </div>
+  </div>
+</div>
+<div style="font:500 12px ui-monospace,Menlo,monospace;color:rgba(0,0,0,.45)">Waveshare 1.47″ round · 412 × 412 px · shown at 1:1</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 520, &quot;height&quot;: 540}, &quot;units&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;metric&quot;, &quot;imperial&quot;], &quot;default&quot;: &quot;metric&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Display&quot;}, &quot;accent&quot;: {&quot;editor&quot;: &quot;color&quot;, &quot;options&quot;: [&quot;#4cc38a&quot;, &quot;#ff7a2f&quot;, &quot;#5a9bff&quot;, &quot;#d7ff3e&quot;], &quot;default&quot;: &quot;#4cc38a&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Display&quot;}, &quot;weather&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;sunny&quot;, &quot;cloudy&quot;, &quot;rainy&quot;], &quot;default&quot;: &quot;sunny&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Display&quot;}, &quot;track&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;Midnight City — M83&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Music&quot;}}">
+class Component extends DCLogic {
+  state = { t: 0 };
+  componentDidMount() {
+    this._iv = setInterval(() => this.setState(s => ({ t: s.t + 1 })), 1000);
+  }
+  componentWillUnmount() { clearInterval(this._iv); }
+  _beep() {
+    try {
+      if (!this._ac) this._ac = new (window.AudioContext || window.webkitAudioContext)();
+      const ac = this._ac;
+      if (ac.state === 'suspended') ac.resume();
+      [880, 1320].forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(0.0001, ac.currentTime + i * 0.18);
+        g.gain.exponentialRampToValueAtTime(0.25, ac.currentTime + i * 0.18 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + i * 0.18 + 0.16);
+        o.connect(g).connect(ac.destination);
+        o.start(ac.currentTime + i * 0.18); o.stop(ac.currentTime + i * 0.18 + 0.2);
+      });
+    } catch (e) {}
+  }
+  renderVals() {
+    const t = this.state.t;
+    const mph = (this.props.units ?? 'metric') === 'imperial';
+    const speedKmh = 21.5 + 6.5 * Math.sin(t * 0.18) + 2 * Math.sin(t * 0.41);
+    const speed = mph ? speedKmh * 0.621371 : speedKmh;
+    const totalKm = 5.3;
+    const loop = t % 260;
+    const remKm = Math.max(0.02, 2.42 - loop * 0.0092);
+    const rem = mph ? remKm * 0.621371 : remKm;
+    const pctNum = Math.min(99, ((totalKm - remKm) / totalKm) * 100);
+    const kmCrossed = Math.floor(totalKm - remKm);
+    if (this._lastKm === undefined) this._lastKm = kmCrossed;
+    if (kmCrossed > this._lastKm) this._beep();
+    this._lastKm = kmCrossed;
+    const el = 562 + t;
+    const pad = n => String(n).padStart(2, '0');
+    const now = new Date();
+    const tempC = 18;
+    const weather = this.props.weather ?? 'sunny';
+    return {
+      clock: pad(now.getHours()) + ':' + pad(now.getMinutes()),
+      tempStr: mph ? Math.round(tempC * 9 / 5 + 32) + '°F' : tempC + '°C',
+      spd: speed.toFixed(1),
+      distRem: rem.toFixed(2),
+      distUnit: mph ? 'MI' : 'KM',
+      speedUnit: mph ? 'MPH' : 'KM/H',
+      segTime: pad(Math.floor(el / 60)) + ':' + pad(el % 60),
+      pct: pctNum.toFixed(1),
+      fillDash: Math.min(200, speed / (mph ? 28 : 45) * 200).toFixed(1) + ' 360',
+      accent: this.props.accent ?? '#4cc38a',
+      speedColor: speedKmh <= 18 ? '#ffc53d' : speedKmh <= 25 ? '#4cc38a' : '#ff5c3a',
+      speedZone: speedKmh <= 18 ? 'EASY' : speedKmh <= 25 ? 'STEADY' : 'FAST',
+      trackTitle: this.props.track ?? 'Midnight City — M83',
+      isSunny: weather === 'sunny',
+      isCloudy: weather === 'cloudy',
+      isRainy: weather === 'rainy'
+    };
+  }
+}
+</script>
+</body>
+</html>
