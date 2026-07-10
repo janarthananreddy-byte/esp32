@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>RideDial</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+
+	<!-- CoreBluetooth (BLE/RideDialBLEManager.swift) -->
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>RideDial connects to your bike computer over Bluetooth to show live ride data, sync settings, relay music controls, and push weather updates.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>RideDial connects to your bike computer over Bluetooth to show live ride data, sync settings, relay music controls, and push weather updates.</string>
+
+	<!-- CoreLocation: ride-route recording (Data/RideLocationRecorder.swift)
+	     and weather lookups (Weather/WeatherService.swift) -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>RideDial uses your location to record your ride route on the map and to fetch local weather for your bike computer's display.</string>
+
+	<!-- MediaPlayer: reading/controlling the built-in Music app's now-playing
+	     state (Music/MusicBridge.swift). See that file's doc comment for
+	     the honest limitation that this does not cover Spotify/YouTube
+	     Music. -->
+	<key>NSAppleMusicUsageDescription</key>
+	<string>RideDial shows your currently playing track on the bike computer's dashboard and lets you control playback from the device's buttons.</string>
+
+	<key>UIBackgroundModes</key>
+	<array>
+		<!-- Keeps the CoreBluetooth central connection alive / restorable
+		     in the background (BLE_PROTOCOL.md §6 reconnection, and
+		     RideDialBLEManager's CBCentralManagerOptionRestoreIdentifierKey
+		     restoration). -->
+		<string>bluetooth-central</string>
+	</array>
+
+	<key>UILaunchScreen</key>
+	<dict/>
+
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>armv7</string>
+		<string>bluetooth-le</string>
+	</array>
+
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+	</array>
+
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+</dict>
+</plist>

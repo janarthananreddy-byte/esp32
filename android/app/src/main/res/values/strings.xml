@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RideDial</string>
+    <string name="notification_channel_ble_id">ridedial_ble_connection</string>
+    <string name="notification_channel_ble_name">RideDial connection</string>
+    <string name="notification_channel_ota_id">ridedial_ota</string>
+    <string name="notification_channel_ota_name">Firmware update</string>
+</resources>

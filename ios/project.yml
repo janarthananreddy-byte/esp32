@@ -1,0 +1,91 @@
+# XcodeGen project spec for RideDial's iOS companion app.
+#
+# `xcodegen generate` (https://github.com/yonaskolb/XcodeGen) reads this
+# file and deterministically produces RideDial.xcodeproj — a hand-written
+# project.pbxproj is notoriously fragile to edit and merge by hand, so
+# this file (plus the plain Swift sources under RideDial/ and
+# RideDialShareExtension/) is the actual source of truth for the Xcode
+# project. See ios/README.md for the generate/build instructions.
+#
+# Deployment target note: SwiftData (required by ARCHITECTURE.md's
+# "iOS module layout" and the Data/ feature spec) is an iOS 17+-only
+# framework — Apple did not backport it to iOS 16. The brief's "Target:
+# iOS 16+" and "SwiftData models" requirements are therefore mutually
+# exclusive; this project deliberately honors SwiftData (mentioned twice,
+# explicitly, in the spec) and sets the real deployment target to 17.0.
+# See ios/README.md's "Deviations from the brief" section.
+name: RideDial
+
+options:
+  bundleIdPrefix: com.ridedial
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  generateEmptyPlist: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1" # iPhone only
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_PREVIEWS: YES
+    DEVELOPMENT_TEAM: "" # fill in with your Apple Developer Team ID before archiving
+
+targets:
+  RideDial:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: RideDial
+        excludes:
+          - "**/.DS_Store"
+    info:
+      path: RideDial/App/Info.plist
+    entitlements:
+      path: RideDial/App/RideDial.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ridedial.app
+        PRODUCT_NAME: RideDial
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - target: RideDialShareExtension
+        embed: true
+
+  RideDialShareExtension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      # The extension's own UI/glue code...
+      - path: RideDialShareExtension
+      # ...plus the shared wire-format types it needs: the Domain models
+      # (so it can construct a NotificationPayload.Kind) and the App
+      # Group mailbox it writes to. These have zero dependency on
+      # CoreBluetooth/UIKit-application-only APIs, so they're safe to
+      # compile into both targets.
+      - path: RideDial/Domain
+      - path: RideDial/Notifications/SharedNotificationStore.swift
+    info:
+      path: RideDialShareExtension/Info.plist
+    entitlements:
+      path: RideDialShareExtension/RideDialShareExtension.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ridedial.app.ShareExtension
+        PRODUCT_NAME: RideDialShareExtension
+        SKIP_INSTALL: YES
+
+schemes:
+  RideDial:
+    build:
+      targets:
+        RideDial: all
+        RideDialShareExtension: all
+    run:
+      config: Debug
+    archive:
+      config: Release

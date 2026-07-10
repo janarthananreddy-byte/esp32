@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mirrors the boot-screen ring motif from docs/DESIGN_SPEC.md (accent green
+     ring on a dark track, centered dot) as the launcher mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- unfilled track ring -->
+    <path
+        android:pathData="M54,20 A34,34 0 1,1 53.99,20"
+        android:strokeColor="#1D1E22"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- accent arc, ~65% of the ring -->
+    <path
+        android:pathData="M54,20 A34,34 0 1,1 23,74"
+        android:strokeColor="#4CC38A"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- center dot -->
+    <path
+        android:pathData="M46,54a8,8 0,1 1,16 0a8,8 0,1 1,-16 0"
+        android:fillColor="#F4F2EC" />
+</vector>

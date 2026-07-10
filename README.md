@@ -31,7 +31,7 @@ esp32/
 | Component | Stack | Path |
 |---|---|---|
 | Firmware | ESP32-S3, Arduino framework, LVGL v9, NimBLE | `firmware/` |
-| Android app | Kotlin, Jetpack Compose, Material 3, Room, Nordic BLE | `android/` |
+| Android app | Kotlin, Jetpack Compose, Material 3, Room, native Android BLE | `android/` |
 | iOS app | Swift, SwiftUI, CoreBluetooth, SwiftData | `ios/` |
 
 ## License

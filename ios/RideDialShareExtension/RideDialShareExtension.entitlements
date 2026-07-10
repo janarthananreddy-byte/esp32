@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Must match the RideDial app target's App Group so
+	     SharedNotificationStore can hand data between the two processes. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.ridedial.shared</string>
+	</array>
+</dict>
+</plist>

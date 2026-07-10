@@ -163,7 +163,7 @@ connected clients stay in sync.
 
 ### 3.7 Weather — Write only — Phone→Device
 ```json
-{ "temperature": 18, "condition": "sunny", "icon": "sun", "humidity": 55, "windKph": 12 }
+{ "temperature": 18, "condition": "sunny", "icon": "sunny", "humidity": 55, "windKph": 12 }
 ```
 `condition`/`icon` ∈ `sunny | cloudy | rainy` (maps directly to the three ring-screen weather glyphs).
 
