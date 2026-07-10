@@ -8,11 +8,15 @@
 #   fonts_src/BarlowCondensed-Bold.ttf     (weight 700)
 #   fonts_src/Archivo-SemiBold.ttf          (weight 600)
 #
-# Usage: ./tools/gen_fonts.sh   (run from the firmware/ directory)
+# Usage: run from either `firmware/` (./tools/gen_fonts.sh) or
+# `firmware/tools/` (./gen_fonts.sh) -- see docs/BUILD.md's Firmware
+# section, which documents the latter. Paths are resolved relative to this
+# script's own location so both invocations work identically.
 set -euo pipefail
 
-SRC_DIR="tools/fonts_src"
-OUT_DIR="src/ui/theme/fonts"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SRC_DIR="${SCRIPT_DIR}/fonts_src"
+OUT_DIR="${SCRIPT_DIR}/../src/ui/theme/fonts"
 BPP=4  # 4-bit anti-aliasing; good tradeoff of size vs quality for this panel
 
 BARLOW_700="${SRC_DIR}/BarlowCondensed-Bold.ttf"

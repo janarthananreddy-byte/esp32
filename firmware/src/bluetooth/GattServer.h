@@ -36,7 +36,11 @@ public:
 
     // --- Device -> Phone: notify/read updates --------------------------------
     void notifyBattery(const rd::ble::codec::BatteryStatus& status);
-    void notifyRideData(const rd::ble::codec::RideDataExtras& extras, const std::string& rideDataJson);
+    // Takes the already-encoded JSON (see bluetooth/codecs/RideDataCodec)
+    // rather than a RideSnapshot, since assembling the full §3.3 payload
+    // requires merging in battery/weather/music state GattServer doesn't
+    // own -- the caller (main.cpp's bleTask) does that merge.
+    void notifyRideData(const std::string& rideDataJson);
     void notifyMusicNowPlaying(const rd::ble::codec::NowPlaying& np);
     void notifyMusicCommand(rd::ble::codec::MusicCommandAction action, uint8_t volumeValue = 0);
     void notifySettings(const rd::ble::codec::SettingsData& settings);

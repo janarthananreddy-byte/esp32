@@ -19,11 +19,16 @@ actually needs, to save flash:
 1. Obtain `Barlow Condensed` (weight 700) and `Archivo` (weight 600) as TTF
    files (Google Fonts, OFL-licensed) — not included here.
 2. Install `lv_font_conv` (`npm install -g lv_font_conv`) and place the TTFs
-   in a local `fonts_src/` directory next to the TTFs referenced by
-   `../../../tools/gen_fonts.sh`.
-3. Run `../../../tools/gen_fonts.sh` from the `firmware/` directory. It
-   writes one `rd_font_<family>_<weight>_<size>.c` per entry in
-   `ridedial_fonts.h` into this directory.
+   in `firmware/tools/fonts_src/`:
+   - `fonts_src/BarlowCondensed-Bold.ttf`
+   - `fonts_src/Archivo-SemiBold.ttf`
+3. Run the generator (see `docs/BUILD.md`'s Firmware section):
+   ```bash
+   cd firmware/tools
+   ./gen_fonts.sh
+   ```
+   It writes one `rd_font_<family>_<weight>_<size>.c` per entry in
+   `ridedial_fonts.h` into this directory (`src/ui/theme/fonts/`).
 4. Add the generated `.c` files to the PlatformIO build (they're picked up
    automatically since PlatformIO globs all `.c`/`.cpp` under `src/`).
 

@@ -15,6 +15,7 @@
 #include "../music/MusicState.h"
 #include "../ride/RideTypes.h"
 #include "../weather/WeatherState.h"
+#include "DeviceRow.h"
 #include "screens/BluetoothScreen.h"
 #include "screens/BrightnessScreen.h"
 #include "screens/DashboardScreen.h"
@@ -29,17 +30,8 @@ namespace rd::ui {
 
 enum class ScreenId { Boot, Start, Dashboard, Settings, Brightness, Units, NightMode, Bluetooth };
 
-// A discovered/paired BLE peer shown on the Bluetooth screen (docs/
-// DESIGN_SPEC.md #5). Populated by bluetooth/GattServer's bonding state
-// (real central-role scanning of third-party sensors is a future
-// extension per docs/FUTURE_EXTENSIONS.md "Multi-device support" -- today
-// this list reflects the phone connection plus any bonded accessory
-// placeholders the product wants to surface).
-enum class DeviceConnState { Idle, Connecting, Connected };
-struct DeviceRow {
-    const char* name;
-    DeviceConnState state;
-};
+// DeviceConnState / DeviceRow live in ui/DeviceRow.h (see that file's
+// comment for why they aren't defined directly here).
 
 class UiManager {
 public:

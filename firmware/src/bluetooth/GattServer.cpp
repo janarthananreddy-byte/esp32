@@ -202,9 +202,12 @@ void GattServer::begin() {
 
     service->start();
 
+    // §1: "Advertises the primary service UUID ... so apps can filter scan
+    // results without connecting." The device name itself was already
+    // established by NimBLEDevice::init(deviceName) above and is included
+    // in the scan response automatically.
     NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
     adv->addServiceUUID(uuid::SERVICE);
-    adv->setName(deviceName);
     adv->start();
 
     RD_LOGI(TAG, "advertising started");
@@ -216,7 +219,7 @@ void GattServer::notifyBattery(const rd::ble::codec::BatteryStatus& status) {
     chBattery_->notify();
 }
 
-void GattServer::notifyRideData(const rd::ble::codec::RideDataExtras& /*extras*/, const std::string& rideDataJson) {
+void GattServer::notifyRideData(const std::string& rideDataJson) {
     if (!chRideData_) return;
     chRideData_->setValue(rideDataJson);
     chRideData_->notify();

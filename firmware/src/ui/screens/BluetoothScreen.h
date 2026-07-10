@@ -5,7 +5,7 @@
 
 #include <cstddef>
 
-#include "../ui_manager.h"  // DeviceRow, DeviceConnState
+#include "../DeviceRow.h"  // DeviceRow, DeviceConnState
 
 namespace rd::ui::screens::bluetooth {
 

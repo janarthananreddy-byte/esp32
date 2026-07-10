@@ -16,6 +16,7 @@
 // host task writes into via GattServer's write callbacks) is only ever
 // touched while holding g_stateMutex.
 #include <Arduino.h>
+#include <cstdio>
 #include <esp_ota_ops.h>
 #include <esp_system.h>
 #include <time.h>
@@ -66,6 +67,28 @@ rd::ui::UiManager g_ui;
 
 SemaphoreHandle_t g_stateMutex;
 
+// Notification toasts are one-shot events (not persistent state like
+// weather/music/nav), so they're handed from the NimBLE task to lvglTask
+// via a real FreeRTOS queue rather than a mutex-guarded "latest value"
+// slot -- this is the one place docs/ARCHITECTURE.md's suggested
+// QueueHandle_t pattern is used directly. Depth 4: a burst of
+// notifications coalesces to "show the last few", which is acceptable for
+// a toast UI (older undisplayed ones are simply dropped if the queue is
+// full).
+//
+// FreeRTOS queues memcpy() their items, which is unsafe for a struct
+// holding std::string (small-string-optimization can leave a copied
+// string's internal pointer aimed at the source object's now-gone
+// buffer) -- so the queued item is a fixed-size POD, not
+// NotificationPayload directly.
+struct NotificationQueueItem {
+    rd::ble::codec::NotificationType type;
+    char title[80];
+    char body[120];
+    int32_t id;
+};
+QueueHandle_t g_notificationQueue;
+
 // --- Shared cross-task state (guarded by g_stateMutex) ----------------------
 rd::ride::RideSnapshot g_latestSnapshot;
 rd::ble::codec::BatteryStatus g_latestBattery;
@@ -77,6 +100,10 @@ uint32_t nowUnixSeconds() { return static_cast<uint32_t>(time(nullptr)); }
 // is a single-instance firmware, see ui/ui_manager.cpp for the same
 // pattern).
 // ===========================================================================
+// Set when a ride starts (lvglTask-only access, no mutex needed) so
+// actionEndRide() can stamp RideSummary::startEpoch correctly.
+uint32_t g_rideStartEpoch = 0;
+
 void actionStartOrToggleRide() {
     xSemaphoreTake(g_stateMutex, portMAX_DELAY);
     if (g_ride.state() == rd::ride::RideState::Idle) {
@@ -89,6 +116,7 @@ void actionStartOrToggleRide() {
             g_ride.setTargetDistanceKm(last.distanceKm);
         }
         g_ride.start();
+        g_rideStartEpoch = nowUnixSeconds();
         g_ui.showDashboard();
     } else if (g_ride.state() == rd::ride::RideState::Riding) {
         g_ride.pause();
@@ -96,6 +124,31 @@ void actionStartOrToggleRide() {
         g_ride.resume();
     }
     xSemaphoreGive(g_stateMutex);
+}
+
+// Ends the current ride: persists a RideSummary to both the last-ride
+// cache (storage/PrefsStore, feeds the Start screen's "LAST" line) and the
+// append-only history log (storage/RideHistoryStore), rolls it into the
+// lifetime odometer, then returns to the Start screen. Wired to a
+// very-long-press of the main button while the Dashboard is active (see
+// lvglTask below) -- docs/DESIGN_SPEC.md's Dashboard section doesn't
+// specify an explicit "stop ride" control, so this is a firmware-side
+// interpretation; docs/WIRING.md's "long-press = power toggle" is honored
+// on every other screen instead (a ride in progress must never be
+// interrupted by an accidental sleep).
+void actionEndRide() {
+    xSemaphoreTake(g_stateMutex, portMAX_DELAY);
+    rd::ride::RideSummary summary = g_ride.buildSummary(g_rideStartEpoch);
+    g_ride.stop();
+    xSemaphoreGive(g_stateMutex);
+
+    if (summary.distanceKm > 0.0f || summary.durationSec > 0) {
+        g_prefs.saveLastRide(summary);
+        g_prefs.addToOdometer(summary.distanceKm);
+        g_history.append(summary);
+    }
+
+    g_ui.showStart();
 }
 
 void actionMusicPlayToggle() {
@@ -220,7 +273,14 @@ void onNavigationWriteFromPhone(const rd::ble::codec::NavState& nav) {
 }
 
 void onNotificationWriteFromPhone(const rd::ble::codec::NotificationPayload& payload) {
-    g_ui.showNotificationToast(payload);
+    NotificationQueueItem item{};
+    item.type = payload.type;
+    std::snprintf(item.title, sizeof(item.title), "%s", payload.title.c_str());
+    std::snprintf(item.body, sizeof(item.body), "%s", payload.body.c_str());
+    item.id = payload.id;
+    // Non-blocking: if the queue is momentarily full, drop rather than
+    // stall the NimBLE host task.
+    xQueueSend(g_notificationQueue, &item, 0);
 }
 
 void onOtaControlWriteFromPhone(const rd::ble::codec::OtaControlRequest& req) { g_ota.handleControl(req); }
@@ -259,30 +319,46 @@ void refreshUiFromState(uint32_t nowMs) {
     xSemaphoreTake(g_stateMutex, portMAX_DELAY);
     rd::ride::RideSnapshot snap = g_latestSnapshot;
     rd::ble::codec::SettingsData settings = g_settings.current();
+    rd::weather::WeatherState weatherCopy = g_weather;
+    rd::music::MusicState musicCopy = g_music;
+    rd::ble::codec::NavState navCopy = g_nav.current();
     xSemaphoreGive(g_stateMutex);
 
     time_t t = time(nullptr);
     struct tm tmNow;
     localtime_r(&t, &tmNow);
     g_ui.updateClock(tmNow.tm_hour, tmNow.tm_min);
+    g_ui.updateNavOverlay(navCopy);
 
     switch (g_ui.current()) {
         case rd::ui::ScreenId::Start: {
             rd::ride::RideSummary last;
             const bool hasLast = g_prefs.loadLastRide(last);
             g_ui.updateStartSummary(hasLast, last.distanceKm, last.avgSpeedKmh, settings.units);
-            if (g_weather.hasData()) {
-                g_ui.updateStartStatus(g_weather.current().temperature,
+            if (weatherCopy.hasData()) {
+                g_ui.updateStartStatus(weatherCopy.current().temperature,
                                         settings.units == rd::ride::UnitSystem::Imperial);
             }
             break;
         }
         case rd::ui::ScreenId::Dashboard:
-            g_ui.updateDashboard(snap, g_weather, g_music);
+            g_ui.updateDashboard(snap, weatherCopy, musicCopy);
             break;
         case rd::ui::ScreenId::Settings:
             g_ui.updateSettingsValues(settings);
             break;
+        case rd::ui::ScreenId::Bluetooth: {
+            // Today the only real bonded peer this firmware tracks is the
+            // phone itself (see actionBluetoothRowTapped's comment --
+            // third-party sensor scanning is a future extension). Surface
+            // that single row so the screen isn't empty.
+            const bool connected = g_gatt.hasConnectedClient();
+            const rd::ui::DeviceRow rows[] = {
+                {"Phone", connected ? rd::ui::DeviceConnState::Connected : rd::ui::DeviceConnState::Idle},
+            };
+            g_ui.updateBluetoothList(rows, 1, !connected, nullptr);
+            break;
+        }
         default:
             break;
     }
@@ -308,15 +384,32 @@ void lvglTask(void*) {
         g_lvgl.pump(now);
 
         if (g_input.consumeVeryLongPress()) {
-            RD_LOGI(TAG, "power toggle (long press)");
-            g_panel.setBacklightPercent(0);
-            g_panel.sleep();
-            g_power.enterDeepSleep();  // does not return
+            if (g_ui.current() == rd::ui::ScreenId::Dashboard) {
+                // A ride is active -- long-press ends the ride instead of
+                // sleeping (see actionEndRide()'s doc comment).
+                RD_LOGI(TAG, "long press on Dashboard -- ending ride");
+                actionEndRide();
+            } else {
+                RD_LOGI(TAG, "power toggle (long press)");
+                g_panel.setBacklightPercent(0);
+                g_panel.sleep();
+                g_power.enterDeepSleep();  // does not return
+            }
         }
 
         if (!bootAdvanced && (now - bootStartMs) >= 1500) {
             bootAdvanced = true;
             g_ui.showStart();
+        }
+
+        NotificationQueueItem toastItem;
+        if (xQueueReceive(g_notificationQueue, &toastItem, 0) == pdTRUE) {
+            rd::ble::codec::NotificationPayload payload;
+            payload.type = toastItem.type;
+            payload.title = toastItem.title;
+            payload.body = toastItem.body;
+            payload.id = toastItem.id;
+            g_ui.showNotificationToast(payload);
         }
 
         if (now - lastUiUpdateMs >= 100) {
@@ -392,6 +485,8 @@ void bleTask(void*) {
         g_settings.tick(now);
         const rd::ride::RideSnapshot snap = g_latestSnapshot;
         const rd::ble::codec::BatteryStatus battery = g_latestBattery;
+        const rd::weather::WeatherState weatherCopy = g_weather;
+        const rd::music::MusicState musicCopy = g_music;
         xSemaphoreGive(g_stateMutex);
 
         // Ride Data: 1Hz while riding (docs/BLE_PROTOCOL.md §4).
@@ -400,13 +495,13 @@ void bleTask(void*) {
             lastRideNotifyMs = now;
             rd::ble::codec::RideDataExtras extras;
             extras.battery = battery.level;
-            extras.temperature = g_weather.hasData() ? g_weather.current().temperature : 0;
-            extras.weather = g_weather.hasData() ? rd::ble::codec::weatherConditionToString(g_weather.current().condition)
-                                                   : "";
-            extras.music = g_music.hasTrack() ? g_music.current().track : "";
-            extras.artist = g_music.hasTrack() ? g_music.current().artist : "";
+            extras.temperature = weatherCopy.hasData() ? weatherCopy.current().temperature : 0;
+            extras.weather =
+                weatherCopy.hasData() ? rd::ble::codec::weatherConditionToString(weatherCopy.current().condition) : "";
+            extras.music = musicCopy.hasTrack() ? musicCopy.current().track : "";
+            extras.artist = musicCopy.hasTrack() ? musicCopy.current().artist : "";
             const std::string json = rd::ble::codec::encodeRideData(snap, extras);
-            g_gatt.notifyRideData(extras, json);
+            g_gatt.notifyRideData(json);
         }
 
         // Battery: on >=1% change or charge-state flip, min interval 5s.
@@ -431,6 +526,7 @@ void setup() {
     RD_LOGI(TAG, "RideDial firmware %s booting", fw::VERSION);
 
     g_stateMutex = xSemaphoreCreateMutex();
+    g_notificationQueue = xQueueCreate(4, sizeof(NotificationQueueItem));
 
     g_prefs.begin();
     g_history.begin();
